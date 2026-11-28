@@ -14,7 +14,7 @@ test("filterSitemapUrls keeps same-origin entries", () => {
   ]);
 });
 
-test("filterSitemapUrls drops other hosts, internal addresses and non-http schemes", () => {
+test("filterSitemapUrls drops blank entries, other hosts, internal addresses and non-http schemes", () => {
   const kept = filterSitemapUrls(
     [
       "https://evil.example.net/page",
@@ -22,6 +22,8 @@ test("filterSitemapUrls drops other hosts, internal addresses and non-http schem
       "http://localhost:3000/admin",
       "http://docs.example.com/downgraded",
       "file:///etc/passwd",
+      "",
+      "   ",
     ],
     "https://docs.example.com/sitemap.xml"
   );
