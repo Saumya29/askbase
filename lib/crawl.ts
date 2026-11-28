@@ -115,8 +115,10 @@ export function filterSitemapUrls(urls: string[], startUrl: string): string[] {
   const origin = new URL(startUrl).origin;
   const kept: string[] = [];
   for (const raw of urls) {
+    const entry = raw.trim();
+    if (!entry) continue;
     try {
-      const resolved = new URL(raw, startUrl);
+      const resolved = new URL(entry, startUrl);
       if (resolved.protocol !== "http:" && resolved.protocol !== "https:") continue;
       if (resolved.origin !== origin) continue;
       resolved.hash = "";
