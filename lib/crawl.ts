@@ -106,6 +106,28 @@ function parseSitemapUrls(xml: string): string[] {
   return urls;
 }
 
+/**
+ * Keeps only sitemap entries on the same origin as the crawl start URL.
+ * Sitemaps are fetched content, so a hostile or misconfigured sitemap could
+ * otherwise point the crawler at other hosts (including internal addresses).
+ */
+export function filterSitemapUrls(urls: string[], startUrl: string): string[] {
+  const origin = new URL(startUrl).origin;
+  const kept: string[] = [];
+  for (const raw of urls) {
+    try {
+      const resolved = new URL(raw, startUrl);
+      if (resolved.protocol !== "http:" && resolved.protocol !== "https:") continue;
+      if (resolved.origin !== origin) continue;
+      resolved.hash = "";
+      kept.push(resolved.toString());
+    } catch {
+      // skip invalid URLs
+    }
+  }
+  return kept;
+}
+
 function extractLinks(html: string, baseUrl: string): string[] {
   const $ = cheerio.load(html);
   const base = new URL(baseUrl);
@@ -152,7 +174,7 @@ export async function* crawlSite(
 
     // Handle sitemap
     if (url.includes("sitemap") && isSitemapContent(html, contentType)) {
-      const sitemapUrls = parseSitemapUrls(html);
+      const sitemapUrls = filterSitemapUrls(parseSitemapUrls(html), startUrl);
       for (const sitemapUrl of sitemapUrls) {
         if (!visited.has(sitemapUrl.replace(/\/$/, ""))) {
           queue.push(sitemapUrl);
